@@ -24,11 +24,11 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 export default function Expenses() {
-  const [filters, setFilters] = useState({ propertyId: '', category: '', from: '', to: '' })
+  const [filters, setFilters] = useState({ propertyId: 'all', category: 'all', from: '', to: '' })
   const [search, setSearch] = useState('')
   const { data: expenses, isLoading } = useExpenses({
-    propertyId: filters.propertyId || undefined,
-    category: filters.category || undefined,
+    propertyId: filters.propertyId === 'all' ? undefined : filters.propertyId,
+    category: filters.category === 'all' ? undefined : filters.category,
     from: filters.from || undefined,
     to: filters.to || undefined,
   })
@@ -40,7 +40,7 @@ export default function Expenses() {
   const [addOpen, setAddOpen] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id?: string }>({ open: false })
   const [form, setForm] = useState({
-    property_id: '', flat_id: '', category: '', description: '',
+    property_id: '', flat_id: '__none__', category: '', description: '',
     amount: '', vendor: '', expense_date: new Date().toISOString().split('T')[0]
   })
 
@@ -58,13 +58,13 @@ export default function Expenses() {
     if (!form.property_id || !form.category || !form.amount) return
     createExpense.mutate({
       property_id: form.property_id,
-      flat_id: form.flat_id || null,
+      flat_id: (form.flat_id && form.flat_id !== '__none__') ? form.flat_id : null,
       category: form.category,
       description: form.description || null,
       amount: Number(form.amount),
       vendor: form.vendor || null,
       expense_date: form.expense_date,
-    }, { onSuccess: () => { setAddOpen(false); setForm({ property_id: '', flat_id: '', category: '', description: '', amount: '', vendor: '', expense_date: new Date().toISOString().split('T')[0] }) } })
+    }, { onSuccess: () => { setAddOpen(false); setForm({ property_id: '', flat_id: '__none__', category: '', description: '', amount: '', vendor: '', expense_date: new Date().toISOString().split('T')[0] }) } })
   }
 
   if (isLoading) return <div className="space-y-3">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-12" />)}</div>
@@ -80,14 +80,14 @@ export default function Expenses() {
         <Select value={filters.propertyId} onValueChange={v => setFilters(f => ({ ...f, propertyId: v }))}>
           <SelectTrigger className="w-44"><SelectValue placeholder="All properties" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All properties</SelectItem>
+            <SelectItem value="all">All properties</SelectItem>
             {properties?.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={filters.category} onValueChange={v => setFilters(f => ({ ...f, category: v }))}>
           <SelectTrigger className="w-36"><SelectValue placeholder="Category" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All categories</SelectItem>
+            <SelectItem value="all">All categories</SelectItem>
             {EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -153,7 +153,7 @@ export default function Expenses() {
           <div className="space-y-3">
             <div>
               <Label>Property *</Label>
-              <Select value={form.property_id} onValueChange={v => setForm(f => ({ ...f, property_id: v, flat_id: '' }))}>
+              <Select value={form.property_id} onValueChange={v => setForm(f => ({ ...f, property_id: v, flat_id: '__none__' }))}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Select property" /></SelectTrigger>
                 <SelectContent>{properties?.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
@@ -163,7 +163,7 @@ export default function Expenses() {
               <Select value={form.flat_id} onValueChange={v => setForm(f => ({ ...f, flat_id: v }))}>
                 <SelectTrigger className="mt-1"><SelectValue placeholder="Property-level expense" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Property-level</SelectItem>
+                  <SelectItem value="__none__">Property-level</SelectItem>
                   {propertyFlats.map(f => <SelectItem key={f.id} value={f.id}>{f.unit_number}</SelectItem>)}
                 </SelectContent>
               </Select>
