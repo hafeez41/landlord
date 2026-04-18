@@ -185,7 +185,7 @@ function PropertyRow({ property, expanded, onToggle, onEdit, onDelete }: {
   const [ftDialog, setFtDialog] = useState(false)
   const [ftForm, setFtForm] = useState({ name: '', size_sqm: '', amenities: '' })
   const [flatDialog, setFlatDialog] = useState(false)
-  const [flatForm, setFlatForm] = useState({ unit_number: '', floor_number: '1', flat_type_id: '', size_sqm: '', notes: '', status: 'vacant' as const })
+  const [flatForm, setFlatForm] = useState({ unit_number: '', floor_number: '1', flat_type_id: '__none__', size_sqm: '', notes: '', status: 'vacant' as const })
   const [deleteConfirm, setDeleteConfirm] = useState<{ open: boolean; id: string; name: string }>({ open: false, id: '', name: '' })
 
   const handleFtSubmit = () => {
@@ -202,7 +202,7 @@ function PropertyRow({ property, expanded, onToggle, onEdit, onDelete }: {
       property_id: property.id,
       unit_number: flatForm.unit_number,
       floor_number: Number(flatForm.floor_number),
-      flat_type_id: flatForm.flat_type_id || null,
+      flat_type_id: (flatForm.flat_type_id && flatForm.flat_type_id !== '__none__') ? flatForm.flat_type_id : null,
       size_sqm: flatForm.size_sqm ? Number(flatForm.size_sqm) : null,
       notes: flatForm.notes || null,
       status: flatForm.status,
@@ -301,8 +301,11 @@ function PropertyRow({ property, expanded, onToggle, onEdit, onDelete }: {
             <div>
               <Label>Type</Label>
               <Select value={flatForm.flat_type_id} onValueChange={v => setFlatForm(f => ({ ...f, flat_type_id: v }))}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Select type" /></SelectTrigger>
-                <SelectContent>{flatTypes?.map(ft => <SelectItem key={ft.id} value={ft.id}>{ft.name}</SelectItem>)}</SelectContent>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="Select type (optional)" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No type</SelectItem>
+                  {flatTypes?.map(ft => <SelectItem key={ft.id} value={ft.id}>{ft.name}</SelectItem>)}
+                </SelectContent>
               </Select>
             </div>
             <div>
